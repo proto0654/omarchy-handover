@@ -49,10 +49,16 @@ cd ~/Work/omarchy-handover
 хрома); НЕ копируй его поверх моего, только предложи отдельные блоки.
 
 4. Меню: `./install.sh --with-menu` кладёт `omarchy-menu.jsonc` в
-`~/.config/omarchy/extensions/` (с бэкапом). Пункты «Шпаргалки заново» и «Туннель INCY»
-требуют скриптов `keys-window`, `herdr-keys-window`, `incy-tunnel-restart`, которых в
-репозитории нет — либо удали эти строки, либо спроси у меня. Остальные пункты
-(«Масштаб панели», «Воркспейсы») работают со скриптами из этого репо.
+`~/.config/omarchy/extensions/` (с бэкапом). Скрипты пунктов «Шпаргалки заново» и
+«Туннель INCY» (`keys-window`, `herdr-keys-window`, `incy-tunnel-restart`) уже
+ставятся `./install.sh` в `~/.local/bin`. Для окон шпаргалок добавь сниппеты из
+`hypr/keys-window-snippets.lua` в `~/.config/hypr/autostart.lua` и `bindings.lua`
+(нужны `jq`, `foot`, Quake-консоль `special:qconsole`, часть `herdr-keys` из
+`omarchy-tweaks`), затем `hyprctl reload && hyprctl configerrors`. Если INCY у меня
+нет — предложи убрать пункт «Туннель INCY» из `omarchy-menu.jsonc`.
+`superwhisper-panel` — не файлы репо: `./install.sh` делает симлинк на
+`/opt/superwhisper/assets/omarchy-plugin/superwhisper-panel`, если Superwhisper
+установлен; иначе пропустить.
 
 5. Плагин значков в баре: `lucasjr76.workspace-icons` ставится из upstream
 (`omarchy plugin add https://github.com/lucasjr76/omarchy-workspace-icons.git --enable --yes`),

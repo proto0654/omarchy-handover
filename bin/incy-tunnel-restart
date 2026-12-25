@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Перезапуск VPN-туннеля INCY: снять зависший tun_incy, перезапустить
+# клиент и нажать «Connect» через его собственное меню в трее (D-Bus).
+#
+# Зачем: INCY на Linux оставляет висящий линк tun_incy, если xray упал или
+# приложение убили. Следующее подключение падает с
+#   "ERROR: INCY TUN is still occupied"
+# и кнопка «Подключиться» больше не помогает — нужен `ip link del`.
+#
+# Использование: incy-tunnel-restart [--quiet]
+# Код выхода: 0 — туннель поднят и OpenAI отвечает, 1 — не вышло.
+
+set -uo pipefail
+
+LOG="$HOME/.cache/incy/restart.log"
+QUIET=${1:-}
+INCL_LOG_LINES=0
+
+log() { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*" >>"$LOG"; }
+say() { [[ $QUIET == --quiet ]] || printf '%s\n' "$*"; }
+
+as_root() {
+  if [[ $EUID -eq 0 ]]; then "$@"; return $?; fi
+  pkexec "$@" 2>/dev/null || sudo -n "$@" 2>/dev/null
+}
+
+export DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=/run/user/$(id -u)/bus}
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+mkdir -p "$(dirname "$LOG")"
+log '=== restart requested ==='
+
+# 1. Остановить клиент и всех его детей (трей-хелпер, worker).
+if pgrep -x incy >/dev/null; then
+  pkill -x incy
+  for _ in $(seq 40); do pgrep -x incy >/dev/null || break; sleep 0.1; done
+  log 'client stopped'
+fi
+pkill -x incy-worker 2>/dev/null && log 'stale incy-worker killed'
+for _ in $(seq 20); do pgrep -x incy-worker >/dev/null || break; sleep 0.1; done
+pkill -f 'incy-tray[.]py' 2>/dev/null
+
+# 2. Снести зависший линк и оставшиеся после него правила маршрутизации.
+if [[ -d /sys/class/net/tun_incy ]]; then
+  if as_root ip link del tun_incy; then
+    log 'stale tun_incy removed'
+  else
+    log 'ERROR: cannot remove tun_incy (no polkit/sudo)'
+    say 'Не смог удалить tun_incy — нужен пароль.'
+    exit 1
+  fi
+else
+  log 'no stale tun_incy'
+fi
+while ip rule show | grep -q 'proto 242'; do
+  rule=$(ip rule show | awk '/proto 242/ {sub(/^[0-9]+:[[:space:]]*/, ""); print; exit}')
+  as_root ip rule del $rule 2>/dev/null || break
+  log "removed ip rule: $rule"
+done
+
+# 3. Запустить клиент. Путь без venv-питона: трей-хелперу нужен gi из /usr/bin.
+nohup /opt/incy/bin/incy >/dev/null 2>&1 &
+disown 2>/dev/null || true
+log "client started (pid $!)"
+
+# 4. Дождаться StatusNotifierItem клиента.
+sni=''
+for _ in $(seq 60); do
+  sni=$(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
+          org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null |
+        tr ' ' '\n' | grep -m1 'org/ayatana/NotificationItem/incy_vpn' | tr -d '"' || true)
+  [[ -n $sni ]] && break
+  sleep 0.5
+done
+if [[ -z $sni ]]; then
+  log 'ERROR: INCY tray item never appeared'
+  say 'INCY не поднялся (нет значка в трее).'
+  exit 1
+fi
+bus="${sni%%/*}"
+menu="/${sni#*/}/Menu"
+log "tray item: $bus $menu"
+
+# 5. Нажать «Connect» в меню значка (как мышкой, только через D-Bus).
+#    Меню пересобирается на каждое обновление состояния, поэтому id берём
+#    заново перед каждым нажатием и повторяем, пока состояние не сменится.
+click_connect() {
+  local layout seg id
+  layout=$(busctl --user call "$bus" "$menu" com.canonical.dbusmenu GetLayout iias 0 3 0 2>/dev/null) || return 1
+  seg=$(printf '%s' "$layout" | sed 's/(ia{sv}av)/\n&/g' |
+        grep -E '"label" s "(Connect|Подключиться)"' | head -1)
+  [[ -z $seg ]] && return 1
+  id=$(printf '%s' "$seg" | awk '{print $2}')
+  busctl --user call "$bus" "$menu" com.canonical.dbusmenu Event isvu "$id" clicked i 0 0 2>/dev/null
+}
+
+tray_title() {
+  busctl --user get-property "$bus" "/${sni#*/}" org.kde.StatusNotifierItem Title 2>/dev/null |
+    sed 's/^s //; s/^"//; s/"$//'
+}
+
+# 6. Дожать до рабочего туннеля: линк + маршрут таблицы 100 + ответ OpenAI.
+#    Клиент первые секунды после старта игнорирует нажатие, поэтому повторяем.
+ok=0
+for _ in $(seq 40); do
+  title=$(tray_title)
+  case $title in
+    *Connecting*|*Reconnecting*|*Disconnecting*) sleep 3; continue ;;
+  esac
+  if [[ $title == *Connected* && $title != *Disconnected* ]]; then
+    if [[ -d /sys/class/net/tun_incy ]] &&
+       ip route show table 100 2>/dev/null | grep -q tun_incy; then
+      code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 https://api.openai.com/v1/models 2>/dev/null)
+      if [[ $code != 000 && $code != 403 ]]; then ok=1; break; fi
+    fi
+  else
+    click_connect && log "pressed Connect (tray: $title)"
+  fi
+  sleep 3
+done
+
+if [[ $ok -eq 1 ]]; then
+  log "tunnel up (api.openai.com $code)"
+  say 'Туннель поднят, OpenAI отвечает.'
+  exit 0
+fi
+log 'ERROR: tunnel did not come up'
+say 'Туннель не поднялся — смотри ~/.cache/incy/incy.log'
+exit 1

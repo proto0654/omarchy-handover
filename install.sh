@@ -41,7 +41,8 @@ run() {
 }
 
 plugins=(proto.agents proto.herdr-agents proto.dock proto.body-debugger io.github.antoniowav.workspace-switcher)
-scripts=(omarchy-bar-scale omarchy-toggle-workspace-switcher)
+scripts=(omarchy-bar-scale omarchy-toggle-workspace-switcher keys-window herdr-keys-window incy-tunnel-restart)
+sw_plugin="/opt/superwhisper/assets/omarchy-plugin/superwhisper-panel"
 
 if (( uninstall )); then
   for p in "${plugins[@]}"; do
@@ -55,6 +56,7 @@ if (( uninstall )); then
     echo "снят скрипт $s"
   done
   [[ -e "$conf/toggles/workspace-switcher.lua" ]] && run "rm -f $(printf '%q' "$conf/toggles/workspace-switcher.lua")"
+  if [[ -L "$conf/plugins/superwhisper-panel" ]]; then run "rm -f $(printf '%q' "$conf/plugins/superwhisper-panel")"; fi
   echo "Готово. shell.json/shell.toml и omarchy-menu.jsonc не тронуты."
   exit 0
 fi
@@ -82,6 +84,16 @@ for s in "${scripts[@]}"; do
   run "install -Dm755 $(printf '%q' "$src") $(printf '%q' "$bin/$s")"
   echo "скрипт $s → $bin/$s"
 done
+
+# 2b. Панель Superwhisper — симлинк на файлы самого приложения (если оно установлено)
+if [[ -d "$sw_plugin" && ! -e "$conf/plugins/superwhisper-panel" ]]; then
+  run "ln -s $(printf '%q' "$sw_plugin") $(printf '%q' "$conf/plugins/superwhisper-panel")"
+  echo "superwhisper-panel → симлинк на $sw_plugin"
+elif [[ -d "$sw_plugin" ]]; then
+  echo "superwhisper-panel уже есть — оставлен как был"
+else
+  echo "superwhisper-panel: /opt/superwhisper не найден — пропущено (поставится с Superwhisper)"
+fi
 
 # 3. Настройки обзора воркспейсов
 mkdir -p "$conf/toggles"

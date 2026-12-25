@@ -13,9 +13,10 @@ bad() { printf 'FAIL  %s\n' "$*"; fail=1; }
 for p in proto.agents proto.herdr-agents proto.dock proto.body-debugger io.github.antoniowav.workspace-switcher; do
   if [[ -f "$conf/plugins/$p/manifest.json" ]]; then ok "плагин $p"; else bad "плагин $p не установлен ($conf/plugins/$p)"; fi
 done
-for s in omarchy-bar-scale omarchy-toggle-workspace-switcher; do
+for s in omarchy-bar-scale omarchy-toggle-workspace-switcher keys-window herdr-keys-window incy-tunnel-restart; do
   if [[ -x "$bin/$s" ]]; then ok "скрипт $s"; else bad "скрипт $s не установлен ($bin/$s)"; fi
 done
+if [[ -e "$conf/plugins/superwhisper-panel" ]]; then ok "плагин superwhisper-panel"; else echo "WARN  superwhisper-panel не установлен (нужен Superwhisper или ./install.sh при установленном /opt/superwhisper)"; fi
 [[ -f "$conf/toggles/workspace-switcher.lua" ]] && ok "toggle-флаг обзора" || bad "нет $conf/toggles/workspace-switcher.lua"
 
 if [[ -f "$conf/shell.toml" ]] && grep -qE '^[[:space:]]*base-size[[:space:]]*=' "$conf/shell.toml"; then

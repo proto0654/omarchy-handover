@@ -1,0 +1,166 @@
+#!/bin/bash
+# Живая панель клавиш herdr — второе окно в Quake-консоли (special:qconsole).
+# Шпаргалка Omarchy живёт там же (keys-window, SUPER + `); эта —
+# на SUPER + ~ (то есть SUPER + SHIFT + `, по код-клавише, чтобы работало в любой
+# раскладке).
+#
+#   herdr-keys-window           показать / убрать консоль с панелью
+#   herdr-keys-window --start   тихо поставить окно в консоль (autostart)
+#   herdr-keys-window --run     внутреннее: запустить само окно отдельным процессом
+
+app_id="org.omarchy.herdrkeys"
+title="Клавиши herdr"
+console="qconsole"
+log_file="${XDG_CACHE_HOME:-$HOME/.cache}/herdr-keys-window.log"
+lock_file="${XDG_RUNTIME_DIR:-/tmp}/herdr-keys-window.lock"
+
+export HYPRLAND_INSTANCE_SIGNATURE=${HYPRLAND_INSTANCE_SIGNATURE:-$(basename "$(ls -dt /run/user/1000/hypr/*/ 2>/dev/null | head -1)")}
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/1000}
+
+log() { printf '%s %s\n' "$(date +%T)" "$*" >>"$log_file"; }
+
+window_addr() {
+  hyprctl clients -j 2>/dev/null |
+    jq -r --arg class "$app_id" '.[] | select(.class == $class) | .address' | head -1
+}
+
+agent_addrs() {
+  hyprctl clients -j 2>/dev/null |
+    jq -r '.[] | select(.class == "org.omarchy.agent") | .address'
+}
+
+console_visible() {
+  hyprctl monitors -j 2>/dev/null |
+    jq -e '.[] | select(.specialWorkspace.name == "special:'"$console"'")' >/dev/null
+}
+
+focused_class() {
+  hyprctl activewindow -j 2>/dev/null | jq -r '.class // ""'
+}
+
+# Старое окно держит flock на lock_file: без ожидания новый запуск молча выйдет.
+wait_window_gone() {
+  local try
+  for try in $(seq 80); do
+    if [[ -z $(window_addr) ]]; then
+      exec 8>"$lock_file"
+      if flock -n 8; then exec 8>&-; return 0; fi
+      exec 8>&-
+    fi
+    sleep 0.05
+  done
+  return 1
+}
+
+focus_ours() {
+  local addr
+  addr=$(window_addr)
+  [[ -z $addr ]] && return 1
+  hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
+}
+
+# Консоль при создании сама заводит в неё агента Omarchy; закрываем только тех,
+# кто появился с момента снимка, — открытого человеком агента не трогаем.
+close_seeded_agent() {
+  local before=$1 now addr
+  for _ in $(seq 20); do
+    now=$(agent_addrs)
+    while read -r addr; do
+      [[ -z $addr ]] && continue
+      grep -qx -- "$addr" <<<"$before" && continue
+      hyprctl dispatch "hl.dsp.window.close({ window = \"address:$addr\" })" >/dev/null &&
+        log "closed seeded agent $addr"
+    done <<<"$now"
+    sleep 0.15
+  done
+}
+
+# Hyprland кладёт в консоль ПЕРВОЕ окно запущенного процесса, поэтому окно
+# должно быть запущено тем же процессом, который попросил воркспейс.
+if [[ ${1:-} == "--run" ]]; then
+  exec 9>"$lock_file"
+  flock -n 9 || exit 0
+  [[ -n $(window_addr) ]] && exit 0
+  log "starting window"
+  exec foot --app-id="$app_id" --title="$title" -e herdr-keys --short >>"$log_file" 2>&1
+fi
+
+# Консоль показывает special-воркспейс монитора в фокусе; если окно стоит на
+# другом, toggle_special уходит не туда и консоль «не закрывается». Ведём фокус
+# на монитор окна, затем переключаем.
+toggle_console() {
+  local shown hostname focused
+  # Спец-воркспейс показывают на конкретном мониторе; toggle_special без него
+  # уходит не туда, и консоль «не закрывается». Сначала находим, где она стоит,
+  # ведём туда фокус, и только потом переключаем.
+  shown=$(hyprctl monitors -j 2>/dev/null |
+    jq -r --arg s "special:$console" '.[] | select(.specialWorkspace.name == $s) | .name' | head -1)
+  if [[ -n $shown ]]; then
+    focused=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused) | .name')
+    [[ $shown != "$focused" ]] && hyprctl dispatch "hl.dsp.focus({monitor=\"$shown\"})" >/dev/null
+    hyprctl dispatch "hl.dsp.workspace.toggle_special(\"$console\")" >/dev/null
+    return
+  fi
+  # Консоль скрыта — показываем её на мониторе в фокусе.
+  hyprctl dispatch "hl.dsp.workspace.toggle_special(\"$console\")" >/dev/null
+}
+
+start_sheet() {
+  hyprctl dispatch \
+    "hl.dsp.exec_cmd(\"$0 --run\", { workspace = \"special:$console silent\" })" >/dev/null
+  for _ in $(seq 120); do
+    sleep 0.05
+    [[ -n $(window_addr) ]] && return 0
+  done
+  log "window did not appear"
+  return 1
+}
+
+start_sheet_clean() {
+  local before
+  before=$(agent_addrs)
+  start_sheet || return 1
+  # Уборка агента идёт фоном: сам список должен появиться сразу, а полный
+  # проход ожидания занимает секунды. Ребёнок переживает выход скрипта.
+  close_seeded_agent "$before" &
+}
+
+# Перезапуск из меню Omarchy: окно закрыли случайно — снести остатки, завести
+# панель заново и показать консоль.
+if [[ ${1:-} == "--restart" ]]; then
+  addr=$(window_addr)
+  if [[ -n $addr ]]; then
+    hyprctl dispatch "hl.dsp.window.close({ window = \"address:$addr\" })" >/dev/null
+    wait_window_gone || log "old window did not go away, starting a new one"
+  fi
+  start_sheet_clean || exit 1
+  console_visible || toggle_console
+  focus_ours
+  exit 0
+fi
+
+# Autostart: поставить окно, консоль оставить скрытой.
+if [[ ${1:-} == "--start" ]]; then
+  [[ -n $(window_addr) ]] && exit 0
+  start_sheet_clean
+  exit $?
+fi
+
+# Обычный вызов.
+if [[ -z $(window_addr) ]]; then
+  start_sheet_clean || exit 1
+  toggle_console
+  focus_ours
+  exit 0
+fi
+
+if console_visible; then
+  if [[ $(focused_class) == "$app_id" ]]; then
+    toggle_console
+  else
+    focus_ours
+  fi
+else
+  toggle_console
+  focus_ours
+fi

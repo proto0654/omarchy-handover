@@ -44,10 +44,20 @@ bar/workspace-switcher.json  настройки обзора (жесты, accent
 config/toggles/workspace-switcher.lua  файл-флаг проводки Hyprland для обзора
 bin/omarchy-bar-scale        масштаб панели через base-size (60–300%)
 bin/omarchy-toggle-workspace-switcher  вкл/выкл обзора воркспейсов
+bin/keys-window              шпаргалка шорткатов Omarchy окном в Quake-консоли
+bin/herdr-keys-window        живая карта клавиш herdr вторым окном в той же консоли
+bin/incy-tunnel-restart      перезапуск VPN INCY (снять зависший tun_incy, поднять
+                             клиент и нажать «Connect»; нужен только для INCY)
+hypr/keys-window-snippets.lua  сниппеты autostart.lua/bindings.lua для шпаргалок
 titlebars/                   утилита полос заголовков окон: исходник (Qt6/QML),
                              lua-конфиг и preload для Hyprland, .desktop, выбор
                              приложений apps.json
 ```
+
+Панель `superwhisper-panel` не копируется: это симлинк на
+`/opt/superwhisper/assets/omarchy-plugin/superwhisper-panel`, который создаётся
+установленным Superwhisper. `./install.sh` сам делает симлинк, если
+`/opt/superwhisper` есть на машине.
 
 ## Установка
 
@@ -72,9 +82,14 @@ cd ~/Work/omarchy-handover
 2. `bar/shell.toml` — `base-size = 18` (150% панели). Меняется и командой
    `omarchy-bar-scale 150`; `scale-with-font = true` в `[bar]` и `[spacing]`.
 3. `bar/omarchy-menu.jsonc` кладётся в `~/.config/omarchy/extensions/omarchy-menu.jsonc`.
-   Пункты «Шпаргалки заново» (`keys-window`, `herdr-keys-window`) и «Туннель
-   INCY» (`incy-tunnel-restart`) требуют одноимённых скриптов, которых в этом
-   репозитории нет — удали эти строки или установи скрипты отдельно.
+   Пункты «Шпаргалки заново» и «Туннель INCY» требуют `keys-window`,
+   `herdr-keys-window`, `incy-tunnel-restart` (ставятся `./install.sh` в
+   `~/.local/bin`; для шпаргалок ещё нужны `jq`, `foot` и часть `herdr-keys` из
+   `omarchy-tweaks`). Чтобы окна шпаргалок поднимались при логине и по клавишам,
+   добавь сниппеты из `hypr/keys-window-snippets.lua` в
+   `~/.config/hypr/autostart.lua` и `bindings.lua`, затем
+   `hyprctl reload && hyprctl configerrors`. «Туннель INCY» нужен только если
+   установлен клиент INCY — иначе удали эту строку.
 4. Плагин `lucasjr76.workspace-icons` ставится из upstream
    (`omarchy plugin add https://github.com/lucasjr76/omarchy-workspace-icons.git --enable --yes`),
    затем к нему применяется локальный патч размера иконок — см.
@@ -98,6 +113,12 @@ cd ~/Work/omarchy-handover
   `./install.sh`; включение/выключение — `omarchy-toggle-workspace-switcher`
   (или пункт меню «Воркспейсы»).
 - `proto.dock` — клон дока; связан с частью `apps-by-usage` из `omarchy-tweaks`.
+- `keys-window` — нужны `jq`, `foot`, Hyprland и Quake-консоль `special:qconsole`
+  (сниппеты в `hypr/`); `herdr-keys-window` дополнительно вызывает `herdr-keys`
+  из `omarchy-tweaks`.
+- `incy-tunnel-restart` — только для VPN-клиента INCY; на другой машине не нужен.
+- `superwhisper-panel` — появляется при установленном Superwhisper
+  (`/opt/superwhisper/assets/omarchy-plugin/superwhisper-panel`).
 
 ## Проверка
 
@@ -113,3 +134,4 @@ bash verify.sh
 Токены, ключи, ssh-конфиг, личные заметки, `~/.config/hermes` и приватный
 снимок машины. В `bar/shell.json` остались мои города и пины трея — поменяй под
 себя.
+

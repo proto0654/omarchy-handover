@@ -1,0 +1,165 @@
+#!/bin/bash
+# Шпаргалка шорткатов Omarchy в Quake-консоли (SUPER + ` и SUPER + K).
+# Окно запускается при логине и висит в консоли уже готовым, поэтому консоль
+# опускается сверху со списком, без оверлея, который закрывается от клика мимо.
+#
+#   keys-window             показать/убрать консоль со шпаргалкой
+#   keys-window --start     тихо запустить окно в консоли (для автозапуска)
+#   keys-window --restart   пересоздать окно и показать консоль (меню Omarchy)
+#
+# Консоль сама переезжает на монитор, где сейчас фокус, и везёт окна с собой,
+# поэтому за мониторами здесь следить не надо.
+
+# Запуск из меню Omarchy приходит без окружения Hyprland — hyprctl тогда не
+# находит сокет. Подставляем тот же путь, что и herdr-keys-window.
+export HYPRLAND_INSTANCE_SIGNATURE=${HYPRLAND_INSTANCE_SIGNATURE:-$(basename "$(ls -dt /run/user/1000/hypr/*/ 2>/dev/null | head -1)")}
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/1000}
+
+app_id="org.omarchy.cheatsheet"
+title="Шорткаты Omarchy"
+console="qconsole"
+log_file="${XDG_CACHE_HOME:-$HOME/.cache}/keys-window.log"
+lock_file="${XDG_RUNTIME_DIR:-/tmp}/keys-window.lock"
+
+log() { printf '%s %s\n' "$(date +%T)" "$*" >>"$log_file"; }
+
+window_addr() {
+  hyprctl clients -j 2>/dev/null |
+    jq -r --arg class "$app_id" '.[] | select(.class == $class) | .address' | head -1
+}
+
+console_shown() {
+  hyprctl monitors -j 2>/dev/null |
+    jq -e '.[] | select(.specialWorkspace.name == "special:'"$console"'")' >/dev/null
+}
+
+# Дождаться, пока старое окно уйдёт вместе со своим процессом: тот держит flock
+# на lock_file, и новый запуск молча вышел бы, не увидев свободного замка.
+wait_window_gone() {
+  local try
+  for try in $(seq 80); do
+    if [[ -z $(window_addr) ]]; then
+      exec 8>"$lock_file"
+      if flock -n 8; then exec 8>&-; return 0; fi
+      exec 8>&-
+    fi
+    sleep 0.05
+  done
+  return 1
+}
+
+agent_addrs() {
+  hyprctl clients -j 2>/dev/null |
+    jq -r '.[] | select(.class == "org.omarchy.agent") | .address'
+}
+
+# Консоль при создании сама запускает туда дефолтного агента — это вшито в
+# qconsole.lua и не отключается. Агент занимает второе место в панели, поэтому
+# закрываем ровно те его окна, которых до запуска шпаргалки не было: тех, что
+# пользователь открыл сам, это не касается.
+close_seeded_agent() {
+  local before=$1 now addr
+  for _ in $(seq 20); do
+    now=$(agent_addrs)
+    while read -r addr; do
+      [[ -z $addr ]] && continue
+      grep -qx -- "$addr" <<<"$before" && continue
+      hyprctl dispatch "hl.dsp.window.close({ window = \"address:$addr\" })" >/dev/null &&
+        log "закрыт посеянный агент $addr"
+    done <<<"$now"
+    sleep 0.15
+  done
+}
+
+# Само окно живёт в отдельном вызове: Hyprland ставит в консоль первое окно
+# процесса, поэтому запускать foot надо тем же процессом, что просил консоль.
+if [[ ${1:-} == "--run" ]]; then
+  exec 9>"$lock_file"
+  flock -n 9 || exit 0
+  [[ -n $(window_addr) ]] && exit 0
+  log "старт окна"
+  exec foot --app-id="$app_id" --title="$title" -e sh -c '
+    # Список длиннее окна, а терминал показывает хвост вывода — поэтому отдаём
+    # его постраничнику: окно открывается с первой строки (Меню Omarchy,
+    # Терминал, Браузер…), а не с последней. -F выходит сразу, если всё влезло;
+    # -X не чистит экран после выхода, так что консоль остаётся со списком.
+    # Листается колесом/тачем: мышь в режиме --mouse уходит в less, а не в
+    # скроллбек foot.
+    omarchy-menu-keybindings --print |
+      less -F -X -R --mouse --wheel-lines=3
+    # Ввода в шпаргалке больше нет: окно просто остаётся живым, чтобы консоль
+    # не закрывалась и не пересоздавалась на каждый SUPER + K.
+    exec sleep infinity
+  ' >>"$log_file" 2>&1
+fi
+
+# Консоль показывает special-воркспейс того монитора, который в фокусе. Если
+# окно уже стоит на другом мониторе (после переноса фокуса, клика по второму
+# экрану), toggle_special сработал бы по чужому монитору и консоль «не
+# закрывалась». Поэтому сначала ведём фокус на монитор, где живёт окно.
+toggle_console() {
+  local shown hostname focused
+  # Спец-воркспейс показывают на конкретном мониторе; toggle_special без него
+  # уходит не туда, и консоль «не закрывается». Сначала находим, где она стоит,
+  # ведём туда фокус, и только потом переключаем.
+  shown=$(hyprctl monitors -j 2>/dev/null |
+    jq -r --arg s "special:$console" '.[] | select(.specialWorkspace.name == $s) | .name' | head -1)
+  if [[ -n $shown ]]; then
+    focused=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused) | .name')
+    [[ $shown != "$focused" ]] && hyprctl dispatch "hl.dsp.focus({monitor=\"$shown\"})" >/dev/null
+    hyprctl dispatch "hl.dsp.workspace.toggle_special(\"$console\")" >/dev/null
+    return
+  fi
+  # Консоль скрыта — показываем её на мониторе в фокусе.
+  hyprctl dispatch "hl.dsp.workspace.toggle_special(\"$console\")" >/dev/null
+}
+
+start_sheet() {
+  hyprctl dispatch \
+    "hl.dsp.exec_cmd(\"$0 --run\", { workspace = \"special:$console silent\" })" >/dev/null
+  for _ in $(seq 120); do
+    sleep 0.05
+    [[ -n $(window_addr) ]] && return 0
+  done
+  log "окно не появилось"
+  return 1
+}
+
+# Консоль создаётся нашим запуском — сразу снимаем посеянного агента.
+start_sheet_clean() {
+  local before
+  before=$(agent_addrs)
+  start_sheet || return 1
+  # Уборка агента идёт фоном: сам список должен появиться сразу, а полный
+  # проход ожидания занимает секунды. Ребёнок переживает выход скрипта.
+  close_seeded_agent "$before" &
+}
+
+# Перезапуск из меню Omarchy (Learn > Шпаргалки): окно закрыли случайно —
+# снести остатки и завести шпаргалку заново, сразу показав консоль.
+if [[ ${1:-} == "--restart" ]]; then
+  addr=$(window_addr)
+  if [[ -n $addr ]]; then
+    hyprctl dispatch "hl.dsp.window.close({ window = \"address:$addr\" })" >/dev/null
+    wait_window_gone || log "старое окно не ушло, запускаю новое"
+  fi
+  start_sheet_clean || exit 1
+  console_shown || toggle_console
+  exit 0
+fi
+
+# Автозапуск из hypr/autostart.lua: завести окно и не показывать консоль.
+if [[ ${1:-} == "--start" ]]; then
+  [[ -n $(window_addr) ]] && exit 0
+  start_sheet_clean
+  exit $?
+fi
+
+# Обычный вызов: окно закрыли насовсем — завести и сразу показать.
+if [[ -z $(window_addr) ]]; then
+  start_sheet_clean || exit 1
+  toggle_console
+  exit 0
+fi
+
+toggle_console
