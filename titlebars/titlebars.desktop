@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Window Titlebars
+Name[ru]=Заголовки окон
+Comment=Choose title bars for tiled windows
+Comment[ru]=Выбор заголовков окон для тайлинга и scrolling
+Exec=titlebars
+Icon=preferences-system-windows
+Terminal=false
+Categories=Settings;DesktopSettings;

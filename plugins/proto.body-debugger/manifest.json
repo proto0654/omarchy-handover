@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "proto.body-debugger",
+  "name": "Body Debugger",
+  "version": "1.0.0",
+  "author": "Sergey",
+  "license": "MIT",
+  "description": "Live countdown ring of the next Body Debugger reminder: click to trigger one now, right-click to open the dashboard.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Ring.qml"
+  },
+  "barWidget": {
+    "displayName": "Body Debugger",
+    "description": "Countdown ring of the next reminder, driven by the app's tray item.",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "iconSize": 18
+    },
+    "schema": [
+      {
+        "key": "iconSize",
+        "type": "integer",
+        "label": "Ring size",
+        "min": 12,
+        "max": 28,
+        "step": 1,
+        "defaultValue": 18
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "proto.herdr-agents",
+  "name": "Herdr агенты",
+  "version": "1.0.0",
+  "author": "Sergey",
+  "license": "MIT",
+  "description": "Состояние агентов Herdr: кто работает, кто ждёт ответа, что готово.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Herdr агенты",
+    "description": "Одна лампа и панель: агенты Herdr по всем воркспейсам — работает, ждёт ответа, готово, простой.",
+    "category": "AI",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "refreshIntervalSec": 8,
+      "warningColor": "#F5A524",
+      "alarmColor": "#E5484D"
+    },
+    "schema": [
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Интервал проверки, секунд",
+        "min": 3,
+        "max": 120,
+        "step": 1,
+        "defaultValue": 8
+      },
+      {
+        "key": "warningColor",
+        "type": "string",
+        "label": "Цвет ожидания",
+        "defaultValue": "#F5A524"
+      },
+      {
+        "key": "alarmColor",
+        "type": "string",
+        "label": "Цвет ошибки",
+        "defaultValue": "#E5484D"
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "gestureOpen": true,
+  "accentTint": true,
+  "numericOrder": true,
+  "focusedMonitorOnly": true,
+  "captureStaggerMs": 8,
+  "previewWaitMs": 0
+}

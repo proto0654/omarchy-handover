@@ -1,0 +1,83 @@
+#!/bin/bash
+# omarchy:summary=Toggle the Workspace Switcher: Super+Tab / Shift+Tab, Super-release and the 3-finger overview.
+# omarchy:args=[on|off|toggle|status]
+
+# Two halves, always moved together:
+#   * the flag file gates the Hyprland wiring (Super+Tab, the gestures) — it is a
+#     real Lua file the toggles loader sources on every config load, so a reboot
+#     brings back exactly the state this flag records;
+#   * the shell plugin id in shell.json draws the overview and tails the input
+#     stream. With the plugin disabled the binds write lines nobody reads, so
+#     leaving it enabled would be dead weight — off disables it too.
+#
+# Both steps are live (omarchy plugin enable/disable talks to the running shell),
+# the reload only re-registers the binds, and it runs a moment later so the key
+# press that started this is over before the compositor re-reads its config.
+set -euo pipefail
+
+NAME="workspace-switcher"
+PLUGIN="io.github.antoniowav.workspace-switcher"
+SOURCE="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/toggles/$NAME.lua"
+FLAG="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/hypr/$NAME.lua"
+
+reload_later() {
+  ( sleep 0.12; hyprctl reload ) >/dev/null 2>&1 &
+}
+
+plugin_state() {
+  omarchy plugin list 2>/dev/null | awk -v id="$PLUGIN" '$1 == id { print $2; exit }'
+}
+
+# The shell sometimes answers "not responding" while it is still settling after
+# the previous switch, and then the state silently stays as it was — so the
+# result is verified against `omarchy plugin list`, not against the exit code.
+set_plugin() {
+  local want="$1" cmd=enable
+  [[ $want == disabled ]] && cmd=disable
+
+  local i
+  for i in 1 2 3; do
+    omarchy plugin "$cmd" "$PLUGIN" >/dev/null 2>&1 || true
+    [[ $(plugin_state) == "$want" ]] && return 0
+    sleep 0.4
+  done
+  echo "warning: plugin is $(plugin_state), wanted $want" >&2
+  return 1
+}
+
+on() {
+  [[ -f $SOURCE ]] || { echo "Missing $SOURCE" >&2; exit 1; }
+  mkdir -p "$(dirname "$FLAG")"
+  # A copy, not a symlink: the toggle loader only picks up real files.
+  cp "$SOURCE" "$FLAG"
+  set_plugin enabled || true
+  reload_later
+  echo on
+}
+
+off() {
+  # An open overview holds a keyboard-shortcuts inhibitor: close it before the
+  # plugin goes away, or volume/brightness keys stay muted until a new session.
+  hyprctl dispatch "hl.dsp.global('$PLUGIN:close')" >/dev/null 2>&1 || true
+  set_plugin disabled || true
+  rm -f "$FLAG"
+  reload_later
+  echo off
+}
+
+status() {
+  local flag=off
+  [[ -f $FLAG ]] && flag=on
+  echo "flag: $flag, plugin: $(plugin_state)"
+}
+
+case "${1:-toggle}" in
+  on) on ;;
+  off) off ;;
+  toggle) if [[ -f $FLAG ]]; then off; else on; fi ;;
+  status) status ;;
+  *)
+    echo "Usage: omarchy-toggle-workspace-switcher [on|off|toggle|status]" >&2
+    exit 1
+    ;;
+esac

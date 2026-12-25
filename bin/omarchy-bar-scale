@@ -1,0 +1,152 @@
+#!/bin/bash
+
+# Масштаб интерфейса панели Omarchy (bar + его выпадашки и меню).
+#
+# Один ключ: [font] base-size в ~/.config/omarchy/shell.toml.
+# 12px = 100%. Высота панели, иконки, отступы и шрифты панели/меню
+# растут вместе с ним (в теме [bar] scale-with-font = true и
+# [spacing] scale-with-font = true), поэтому отдельно размер панели
+# править не нужно.
+#
+# Терминалы и GTK-приложения это НЕ трогает — для них есть
+# `omarchy display text size`.
+
+set -euo pipefail
+
+config="$HOME/.config/omarchy/shell.toml"
+base_default=12
+
+usage() {
+  cat <<'EOF'
+Usage: omarchy-bar-scale [percent|reset]
+
+  (no args)   показать текущий масштаб панели в процентах
+  <percent>   задать масштаб: 60–300 (100% = 12px base-size)
+  reset       вернуть 100%
+EOF
+}
+
+# Текущий base-size из [font] (пусто, если ключа нет).
+current_base() {
+  [[ -f $config ]] || return 0
+  awk '
+    /^[[:space:]]*\[/ { insec = ($0 ~ /^[[:space:]]*\[font\]([[:space:]]|$)/); next }
+    insec && /^[[:space:]]*base-size[[:space:]]*=/ {
+      v = $0
+      sub(/^[^=]*=[[:space:]]*/, "", v)
+      sub(/[[:space:]]*(#.*)?$/, "", v)
+      print v
+      exit
+    }
+  ' "$config"
+}
+
+# Поставить/обновить key = value в секции [section], не трогая остальное.
+toml_upsert() {
+  local section=$1 key=$2 value=$3
+  mkdir -p "$(dirname "$config")"
+  [[ -f $config ]] || : >"$config"
+  local tmp
+  tmp=$(mktemp)
+  awk -v sec="$section" -v key="$key" -v val="$value" '
+    BEGIN { insec = 0; done = 0; found = 0 }
+    /^[[:space:]]*\[/ {
+      if (insec && !done) { print key " = " val; done = 1 }
+      name = $0
+      sub(/^[[:space:]]*\[/, "", name)
+      sub(/\].*$/, "", name)
+      gsub(/[[:space:]]/, "", name)
+      insec = (name == sec)
+      if (insec) found = 1
+      print
+      next
+    }
+    {
+      if (insec && $0 ~ ("^[[:space:]]*" key "[[:space:]]*=")) {
+        if (!done) { print key " = " val; done = 1 }
+        next
+      }
+      print
+    }
+    END {
+      if (insec && !done) { print key " = " val; done = 1 }
+      if (!found) {
+        if (NR > 0) print ""
+        print "[" sec "]"
+        print key " = " val
+      }
+    }
+  ' "$config" >"$tmp"
+  mv "$tmp" "$config"
+}
+
+# Удалить key из секции [section].
+toml_remove() {
+  local section=$1 key=$2
+  [[ -f $config ]] || return 0
+  local tmp
+  tmp=$(mktemp)
+  awk -v sec="$section" -v key="$key" '
+    /^[[:space:]]*\[/ {
+      name = $0
+      sub(/^[[:space:]]*\[/, "", name)
+      sub(/\].*$/, "", name)
+      gsub(/[[:space:]]/, "", name)
+      insec = (name == sec)
+      print
+      next
+    }
+    insec && $0 ~ ("^[[:space:]]*" key "[[:space:]]*=") { next }
+    { print }
+  ' "$config" >"$tmp"
+  mv "$tmp" "$config"
+}
+
+percent_of() {
+  awk -v b="$1" -v d="$base_default" 'BEGIN { printf "%d\n", b * 100 / d + 0.5 }'
+}
+
+show() {
+  local base
+  base=$(current_base)
+  percent_of "${base:-$base_default}"
+}
+
+set_percent() {
+  local pct=$1 base
+  base=$(awk -v p="$pct" -v d="$base_default" 'BEGIN { printf "%d", p * d / 100 + 0.5 }')
+  if ((base < 1)); then base=1; fi
+
+  toml_upsert font base-size "$base"
+  # Гарантируем, что размеры панели и отступы следуют за base-size,
+  # даже если тема отключила это у себя.
+  toml_upsert bar scale-with-font true
+  toml_upsert spacing scale-with-font true
+
+  show
+}
+
+case "${1:-}" in
+  -h | --help | help)
+    usage
+    exit 0
+    ;;
+  "")
+    show
+    exit 0
+    ;;
+  reset | default | 0)
+    toml_remove font base-size
+    show
+    exit 0
+    ;;
+esac
+
+pct=${1%\%}
+if [[ ! $pct =~ ^[0-9]+$ ]] || ((pct < 60 || pct > 300)); then
+  echo "Масштаб должен быть целым числом 60–300 (проценты)." >&2
+  usage >&2
+  exit 1
+fi
+
+set_percent "$pct"

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "proto.dock",
+  "name": "My Dock",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "App dock shown on floating workspaces",
+  "kinds": [
+    "menu",
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Dock.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.dock",
+    "note": "cloned for launch-frequency ordering in the app grid"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  // Extend the Quickshell Omarchy menu with JSONC.
+  //
+  // IDs are object keys. The parent is inferred from the dotted id, so
+  // "personal.notes" appears under "personal", and "personal" appears on the
+  // root menu. Reuse an existing id to override/extend it.
+  //
+  // Fields:
+  //   icon        Nerd Font glyph shown in the icon column.
+  //   label       Visible row title.
+  //   action      Shell command to run. If omitted, the row is a submenu.
+  //   target      Existing submenu id to open. Use for links/aliases.
+  //   provider    Name of a shell-defined runtime row source (e.g. "fonts").
+  //   aliases     alternate `omarchy menu summon <name>` routes; also searchable.
+  //   description Optional subtitle and extra search text.
+  //   when        Shell condition; hide row when it fails.
+  //   checked     Shell condition; append ✓ when it succeeds.
+  //
+  // Examples:
+  // "personal": {"icon":"","label":"Personal"},
+  // "personal.notes": {"icon":"󰎞","label":"Notes","action":"omarchy-launch-editor ~/notes"},
+  // "personal.files": {"icon":"","label":"Files","action":"uwsm-app -- nautilus ~/Documents"},
+  //
+  // provider can only reference row sources the shell already defines (the
+  // providers map in Menu.qml). Static submenus only need dotted ids.
+  //
+  // Example: replace the default About action by reusing the same id. Existing
+  // fields are kept unless overridden.
+  // "about": {"icon":"","label":"About","action":"omarchy-launch-or-focus-tui \"zsh -c 'fastfetch; read -k 1'\""},
+
+  // Масштаб интерфейса панели (bar + его выпадашки/меню).
+  // 12px base-size = 100%; панель, иконки и отступы растут вместе с ним.
+  "appearance.top-bar.scale": {
+    "icon": "󰾖",
+    "label": "Масштаб панели",
+    "description": "Размер панели: 100 / 125 / 150 / 175 / 200 %"
+  },
+  "appearance.top-bar.scale.s100": {
+    "icon": "󰾖",
+    "label": "100%",
+    "checked": "[[ $(omarchy-bar-scale) == 100 ]]",
+    "action": "omarchy-bar-scale 100"
+  },
+  "appearance.top-bar.scale.s125": {
+    "icon": "󰾖",
+    "label": "125%",
+    "checked": "[[ $(omarchy-bar-scale) == 125 ]]",
+    "action": "omarchy-bar-scale 125"
+  },
+  "appearance.top-bar.scale.s150": {
+    "icon": "󰾖",
+    "label": "150%",
+    "checked": "[[ $(omarchy-bar-scale) == 150 ]]",
+    "action": "omarchy-bar-scale 150"
+  },
+  "appearance.top-bar.scale.s175": {
+    "icon": "󰾖",
+    "label": "175%",
+    "checked": "[[ $(omarchy-bar-scale) == 175 ]]",
+    "action": "omarchy-bar-scale 175"
+  },
+  "appearance.top-bar.scale.s200": {
+    "icon": "󰾖",
+    "label": "200%",
+    "checked": "[[ $(omarchy-bar-scale) == 200 ]]",
+    "action": "omarchy-bar-scale 200"
+  },
+
+  // Шпаргалки клавиш живут окнами в Quake-консоли (keys-window и
+  // herdr-keys-window, SUPER + ` и SUPER + ~). Окно можно закрыть случайно —
+  // этот пункт сносит остатки и заводит оба окна заново, сразу показав консоль.
+  "learn.console-sheets": {
+    "icon": "",
+    "label": "Шпаргалки заново",
+    "searchTerms": ["шорткаты", "шпаргалка", "keybindings", "консоль", "quake", "herdr"],
+    "description": "Перезапуск шпаргалок: шорткаты Omarchy и клавиши herdr в консоли",
+    "action": "~/.local/bin/keys-window --restart; ~/.local/bin/herdr-keys-window --restart"
+  },
+
+  // Обзор воркспейсов (плагин workspace-switcher): один пункт-галочка в
+  // Настройке. Снимаешь галочку — Super+Tab снова штатно листает воркспейсы,
+  // трёхпальцевые свайпы молчат, плагин выгружен из панели.
+  // Обе половины (флаг Hyprland + плагин оболочки) двигает скрипт.
+  "setup.workspace-switcher": {
+    "icon": "󰕰",
+    "label": "Воркспейсы",
+    "searchTerms": ["обзор", "overview", "switcher", "Super+Tab", "превью"],
+    "description": "Сетка воркспейсов с живыми превью: Super+Tab и три пальца по тачпаду",
+    "checked": "[[ -f ~/.local/state/omarchy/toggles/hypr/workspace-switcher.lua ]]",
+    "action": "omarchy-toggle-workspace-switcher"
+  },
+
+  // Туннель INCY иногда отваливается так, что кнопка «Подключиться» уже не
+  // помогает: падение xray оставляет висящий tun_incy, и клиент падает с
+  // "INCY TUN is still occupied". Пункт делает всё руками одной строкой:
+  // сносит зависший линк и правила, перезапускает клиент и жмёт Connect
+  // через его меню в трее (D-Bus), затем проверяет api.openai.com.
+  "setup.incy-tunnel": {
+    "icon": "",
+    "label": "Туннель INCY",
+    "searchTerms": ["vpn", "incy", "туннель", "openai", "chatgpt", "codex", "перезапуск"],
+    "description": "Перезапуск VPN INCY: снять зависший tun_incy, поднять клиент и подключиться",
+    "action": "~/.local/bin/incy-tunnel-restart --quiet"
+  }
+}

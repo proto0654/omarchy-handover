@@ -1,0 +1,569 @@
+{
+    "Basecamp.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-launchpad.37signals.com__-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "Discord.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-discord.com__channels_@me-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "Game Vibes.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-127.0.0.1__game-vibes-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "Google Contacts.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-contacts.google.com__-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "Google Maps.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-maps.google.com__-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "Google Messages.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-messages.google.com__web_conversations-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "Google Photos.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-photos.google.com__-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "HEY.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-app.hey.com__-Default",
+        "guessed": false,
+        "manual": true
+    },
+    "WhatsApp.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-web.whatsapp.com__-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "X.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-x.com__-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "YouTube.desktop": {
+        "backspace": false,
+        "checked": true,
+        "className": "chrome-youtube.com__-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "Zoom.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-app.zoom.us__wc_home-Default",
+        "guessed": false,
+        "manual": true
+    },
+    "aether.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "aether",
+        "guessed": true,
+        "manual": false
+    },
+    "ai.opencode.desktop.desktop": {
+        "backspace": false,
+        "checked": true,
+        "className": "ai.opencode.desktop",
+        "guessed": false,
+        "manual": false
+    },
+    "body-debugger.desktop": {
+        "backspace": false,
+        "checked": true,
+        "className": "Body Debugger",
+        "guessed": false,
+        "manual": false
+    },
+    "chatgpt.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "chromium.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chromium",
+        "guessed": false,
+        "manual": false
+    },
+    "cmake-gui.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "cmake-gui",
+        "guessed": true,
+        "manual": false
+    },
+    "com.github.PintaProject.Pinta.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "Pinta",
+        "guessed": false,
+        "manual": false
+    },
+    "com.mitchellh.ghostty.desktop": {
+        "backspace": false,
+        "checked": true,
+        "className": "com.mitchellh.ghostty",
+        "guessed": false,
+        "manual": false
+    },
+    "com.moonlight_stream.Moonlight.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "moonlight",
+        "guessed": true,
+        "manual": false
+    },
+    "cups.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "disktree.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "disktree",
+        "guessed": false,
+        "manual": false
+    },
+    "dsh-web.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "chrome-127.0.0.1__-Default",
+        "guessed": false,
+        "manual": false
+    },
+    "fantasi.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "fantasi",
+        "guessed": false,
+        "manual": false
+    },
+    "fcitx5-configtool.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "flowtunes.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "flowtunes",
+        "guessed": false,
+        "manual": false
+    },
+    "folio.desktop": {
+        "backspace": false,
+        "checked": true,
+        "className": "folio",
+        "guessed": false,
+        "manual": false
+    },
+    "foot-server.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "foot",
+        "guessed": true,
+        "manual": false
+    },
+    "foot.desktop": {
+        "backspace": false,
+        "checked": true,
+        "className": "foot",
+        "guessed": false,
+        "manual": false
+    },
+    "footclient.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "footclient",
+        "guessed": true,
+        "manual": false
+    },
+    "gliff.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "gliff",
+        "guessed": false,
+        "manual": false
+    },
+    "google-chrome.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "google-chrome",
+        "guessed": false,
+        "manual": false
+    },
+    "herdr-app.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "herdr-app",
+        "guessed": false,
+        "manual": false
+    },
+    "hermes-desktop.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "Hermes",
+        "guessed": false,
+        "manual": false
+    },
+    "hype.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "hype",
+        "guessed": true,
+        "manual": false
+    },
+    "incy.desktop": {
+        "backspace": false,
+        "checked": true,
+        "className": "incy",
+        "guessed": false,
+        "manual": false
+    },
+    "io.missioncenter.MissionCenter.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "missioncenter",
+        "guessed": true,
+        "manual": false
+    },
+    "libreoffice-base.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "libreoffice-base",
+        "guessed": false,
+        "manual": false
+    },
+    "libreoffice-calc.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "libreoffice-calc",
+        "guessed": false,
+        "manual": false
+    },
+    "libreoffice-draw.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "libreoffice-draw",
+        "guessed": false,
+        "manual": false
+    },
+    "libreoffice-impress.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "libreoffice-impress",
+        "guessed": false,
+        "manual": false
+    },
+    "libreoffice-math.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "libreoffice-math",
+        "guessed": false,
+        "manual": false
+    },
+    "libreoffice-startcenter.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "libreoffice-startcenter",
+        "guessed": false,
+        "manual": false
+    },
+    "libreoffice-writer.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "libreoffice-writer",
+        "guessed": false,
+        "manual": false
+    },
+    "limine-snapper-restore.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "linux-omarchy-cheatsheet.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "localsend.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "localsend",
+        "guessed": true,
+        "manual": false
+    },
+    "lstopo.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "lstopo",
+        "guessed": true,
+        "manual": false
+    },
+    "monologue.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "monologue",
+        "guessed": false,
+        "manual": true
+    },
+    "mpv.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "mpv",
+        "guessed": false,
+        "manual": false
+    },
+    "obsidian-memory.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "md.obsidian.Obsidian",
+        "guessed": false,
+        "manual": false
+    },
+    "obsidian.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "md.obsidian.Obsidian",
+        "guessed": false,
+        "manual": false
+    },
+    "omacalc.desktop": {
+        "backspace": false,
+        "checked": true,
+        "className": "omacalc",
+        "guessed": false,
+        "manual": false
+    },
+    "omacut.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "omacut",
+        "guessed": false,
+        "manual": false
+    },
+    "omarchy-agent-claude.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "org.omarchy.claude",
+        "guessed": false,
+        "manual": false
+    },
+    "omarchy-agent-codex.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "org.omarchy.codex",
+        "guessed": false,
+        "manual": false
+    },
+    "omarchy-agent-dsh.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "org.omarchy.dsh",
+        "guessed": false,
+        "manual": false
+    },
+    "omarchy-agent-opencode.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "org.omarchy.opencode",
+        "guessed": false,
+        "manual": false
+    },
+    "omarchy-agent-pi.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "org.omarchy.pi",
+        "guessed": false,
+        "manual": false
+    },
+    "omarchy-browser.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "omarchy-terminal.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "omasnap.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "omasnap",
+        "guessed": true,
+        "manual": false
+    },
+    "omaview.desktop": {
+        "backspace": false,
+        "checked": true,
+        "className": "omaview",
+        "guessed": false,
+        "manual": false
+    },
+    "omawrite.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "omawrite",
+        "guessed": false,
+        "manual": false
+    },
+    "org.freedesktop.Piper.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "org.gnome.DiskUtility.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "gnome-disks",
+        "guessed": true,
+        "manual": false
+    },
+    "org.gnome.Loupe.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "loupe",
+        "guessed": true,
+        "manual": false
+    },
+    "org.gnome.Papers.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "papers",
+        "guessed": true,
+        "manual": false
+    },
+    "org.telegram.desktop.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "TelegramDesktop",
+        "guessed": false,
+        "manual": false
+    },
+    "plain.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "plain",
+        "guessed": false,
+        "manual": false
+    },
+    "qv4l2.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "qv4l2",
+        "guessed": true,
+        "manual": false
+    },
+    "qvidcap.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "qvidcap",
+        "guessed": true,
+        "manual": false
+    },
+    "signed.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "signed",
+        "guessed": false,
+        "manual": false
+    },
+    "superwhisper.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "foot",
+        "guessed": true,
+        "manual": false
+    },
+    "system-config-printer.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "t3code.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "com.t3tools.T3Code",
+        "guessed": false,
+        "manual": false
+    },
+    "titlebars.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "titlebars",
+        "guessed": true,
+        "manual": false
+    },
+    "uuctl.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "winetricks.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "",
+        "guessed": false,
+        "manual": false
+    },
+    "wl-kbptr.desktop": {
+        "backspace": false,
+        "checked": false,
+        "className": "wl-kbptr",
+        "guessed": true,
+        "manual": false
+    }
+}
