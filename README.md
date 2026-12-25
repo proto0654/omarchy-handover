@@ -62,7 +62,9 @@ titlebars/                   утилита полос заголовков ок
 ## Установка
 
 Всё ставится обычными файлами, скрипт не трогает `shell.json`/`shell.toml`
-без отдельного флага:
+без отдельного флага. Сначала проверь, что Omarchy обновлена: `omarchy version`,
+`omarchy-update-available`; если нет — `omarchy update` в видимом терминале (см.
+AGENTS.md), потом ставь твики.
 
 ```bash
 git clone https://github.com/proto0654/omarchy-handover.git ~/Work/omarchy-handover

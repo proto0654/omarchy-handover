@@ -9,8 +9,17 @@
 что пропущено и почему. Не перезаписывай мои `shell.json`, `shell.toml`, `bindings.lua`
 целиком без бэкапа и без моего подтверждения.
 
+Сначала проверь систему и, если нужно, обнови её до установки твиков:
+`omarchy version` и `omarchy-update-available`. Обновление запускаю я сам в видимом
+терминале командой `omarchy update` (не `-y`, не `pacman -Syu`); оно делает снапшот,
+обновляет keyring, системные пакеты, миграции, перезапускает оболочку (окно может
+мигнуть) и проверяет загрузку. После обновления — перезайти/перезапустить оболочку,
+затем проверить, что твики живы: `bash ~/Work/omarchy-tweaks/verify.sh` и
+`bash ~/Work/omarchy-tweaks/apps-by-usage/stock-drift.sh check` (обновление могло
+сдвинуть сток). Если обновление не требуется — так и скажи.
+
 Сначала выясни и покажи мне:
-1. Версию Omarchy (`omarchy-version` или `cat /etc/os-release`), запущен ли Hyprland
+1. Версию Omarchy (`omarchy version`), запущен ли Hyprland
    (`echo $HYPRLAND_INSTANCE_SIGNATURE`).
 2. Что уже стоит в `~/.config/omarchy/plugins/` (`ls`), есть ли `herdr`
    (`command -v herdr`), `Superwhisper`, `Body Debugger`, `omarchy plugin list`.
